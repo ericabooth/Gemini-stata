@@ -30,7 +30,11 @@ Run `gemini` in your terminal and follow the login prompts to authorize your Goo
 
 ## Installation in Stata
 
-Install from GitHub in Stata:
+```stata
+ssc install gemini
+```
+
+To install the development version from this repository instead:
 
 ```stata
 net install gemini, from("https://raw.githubusercontent.com/ericabooth/Gemini-stata/main/") replace force
