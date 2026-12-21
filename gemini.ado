@@ -1,5 +1,5 @@
 *! version 2.3.5  18nov2026
-*! Eric A. Booth
+*! Eric A. Booth, Sr Researcher, Texas 2036
 *
 * Changelog
 *   2.3.5  18nov2026  Windows: 2.3.4 wrapped the shell line in an extra pair

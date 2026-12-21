@@ -246,7 +246,7 @@ Copy and paste the following block into your Terminal. This script will install 
 
 {title:Author}
 
-{pstd}Eric A. Booth{p_end}
+{pstd}Eric A. Booth, Sr Researcher{p_end}
 {pstd}eric.a.booth@gmail.com{p_end}
 {pstd}Texas 2036 ({browse "https://texas2036.org/"}){p_end}
 {pstd}{browse "https://github.com/ericabooth/Gemini-stata"}{p_end}
