@@ -1,10 +1,10 @@
 # gemini-stata
 
-Use Google's Gemini AI directly from the Stata command line to support research, coding, and data tasks via Gemini CLI (requires user to have a Google Account with Gemini activated (paid or not, Pro account not required)
+Use Google's Gemini models from the Stata command line, through the Gemini CLI, for research, coding, and data tasks. You need a Google account that the Gemini CLI accepts. Google has restricted the CLI on some account types, including free personal accounts (see [Troubleshooting](#troubleshooting)).
 
 ## Overview
 
-`gemini` is a Stata command that wraps the official [Gemini CLI](https://github.com/google/gemini-cli). It allows you to:
+`gemini` is a Stata command that wraps the official [Gemini CLI](https://github.com/google-gemini/gemini-cli). It allows you to:
 - Perform live web searches for data and facts.
 - Generate synthetic datasets for testing.
 - Get instant help with Stata syntax and coding logic.
@@ -12,7 +12,7 @@ Use Google's Gemini AI directly from the Stata command line to support research,
 
 ## Prerequisites
 
-This command requires the **Gemini CLI** to be installed and authenticated on your system.
+This command requires Stata 16 or later, and the **Gemini CLI** installed and authenticated on your system.
 
 ### 1. Install Node.js
 - **macOS**: `brew install node`
@@ -34,7 +34,7 @@ Run `gemini` in your terminal and follow the login prompts to authorize your Goo
 ssc install gemini
 ```
 
-To install the development version from this repository instead:
+SSC can be a release behind this page; type `which gemini` to see your version. To install the current version from GitHub:
 
 ```stata
 net install gemini, from("https://raw.githubusercontent.com/ericabooth/Gemini-stata/main/") replace force
@@ -161,7 +161,7 @@ brew install ollama
 # Start Ollama in the background
 nohup ollama serve > /dev/null 2>&1 &
 
-# Pull Gemma 3 (12B) - Top local performer for Stata code
+# Pull Gemma 3 (12B)
 ollama pull gemma3:12b
 
 # Create a 'stata_ai' alias for precision
@@ -172,7 +172,7 @@ terminal aliases, so from Stata call Ollama directly:
 `!ollama run gemma3:12b "query here"`.
 
 **Why this setup?**
-1. **Gemma 3:** High-accuracy for Stata tasks (77.8%+), outperforming Llama 3 for specific syntax.
+1. **Gemma 3:** Runs entirely on your own computer through Ollama.
 2. **Privacy:** Entirely local; your sensitive evaluation data never leaves your computer.
 
 ## Changelog

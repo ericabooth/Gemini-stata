@@ -37,8 +37,8 @@
 {pstd}
 {cmd:gemini} integrates the Gemini CLI with Stata. It allows you to perform live web searches, 
 generate synthetic datasets, get coding assistance, and extract structured data directly into Stata 
-using Google's Gemini models. This command requires the {cmd:@google/gemini-cli} to be installed 
-on your system.
+using Google's Gemini models. This command requires Stata 16 or later, and the
+{cmd:@google/gemini-cli} installed on your system.
 
 {pstd}
 The answer is printed exactly as the CLI returns it: SMCL is not interpreted, and quotes,
@@ -160,8 +160,8 @@ Run {cmd:which gemini} (Mac/Linux) or {cmd:where gemini} (Windows) in your termi
 {pmore}{cmd:gemini "test", path("/usr/local/bin/gemini")}{p_end}
 
 {phang}{bf:Permission Errors (Mac/Linux)}{p_end}
-{pstd}If {cmd:npm install} fails, you may need to use {cmd:sudo} or fix your npm permissions. 
-Using a version manager like {cmd:nvm} is recommended to avoid permission issues.{p_end}
+{pstd}If {cmd:npm install} fails, avoid {cmd:sudo}. Use a version manager such as {cmd:nvm}, or
+change npm's global folder.{p_end}
 
 {phang}{bf:Execution Policy (Windows)}{p_end}
 {pstd}If PowerShell blocks the script, run PowerShell as Administrator and execute:{p_end}
