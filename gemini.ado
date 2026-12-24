@@ -4,7 +4,7 @@
 * Versions
 *   2.3.5  18nov2026  sets GEMINI_CLI_TRUST_WORKSPACE=true, which newer CLIs ask
 *                     for in headless runs; Windows shell line uses call
-*   2.3.4  09nov2026  prompt passed exactly as typed; path() accepts spaces; csv
+*   2.3.4  09nov2026  the shell expands nothing in the prompt; path() accepts spaces; csv
 *                     and json read fenced or inline data as UTF-8; json needs no
 *                     pandas; r(498) for a CLI error, r(459) for no data; noyolo
 *   2.3.3  09nov2026  answers printed by Mata; the CLI's message shown when it
@@ -44,7 +44,7 @@ program define gemini
     local datamode = cond("`csv'" != "", "csv", cond("`json'" != "", "json", ""))
 
     * 2-3. Prompt and shell command are built in Mata, so no part of the
-    * query is ever expanded by Stata or by the shell.
+    * query is expanded again by Stata or by the shell.
     tempfile rawout rawerr rawst
     local outfile : copy local rawout
     local errfile : copy local rawerr

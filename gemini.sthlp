@@ -49,10 +49,11 @@ frames, color-support warnings) are hidden from it. When the CLI returns no answ
 its whole error stream is shown so you can see why.
 
 {pstd}
-The query is sent to the CLI exactly as typed. On macOS and Linux it is passed inside single
-quotes, so text such as {cmd:$5}, {cmd:$HOME} or {cmd:$(...)} reaches Gemini as written and
-is never run by the shell. On Windows, double quotes inside the query are changed to single
-quotes before the call.
+On macOS and Linux the query is passed to the CLI inside single quotes, so text such as
+{cmd:$5} or {cmd:$(...)} reaches Gemini as written and is never run by the shell. Stata
+itself replaces a global such as {cmd:$HOME} and a macro such as {cmd:`x'} before
+{cmd:gemini} starts; to ask about one, type a backslash first: {cmd:\$HOME}, {cmd:\`x'}.
+On Windows, double quotes inside the query are changed to single quotes before the call.
 
 {pstd}
 {bf:Agent actions (--yolo).} By default {cmd:gemini} runs the CLI as
@@ -104,8 +105,7 @@ text and quoted fields with line breaks are read correctly. A plain query writes
 {phang}2.3.5 (18nov2026): works in Stata's working folder with newer Gemini CLI
 releases, which ask for a trusted workspace, on Windows, macOS, and Linux.{p_end}
 
-{phang}2.3.4 (09nov2026): the query reaches the CLI exactly as typed, including
-{cmd:$} and backticks. {opt path()} accepts spaces. {opt csv} and {opt json} read
+{phang}2.3.4 (09nov2026): the shell does not expand {cmd:$} or backticks in the query. {opt path()} accepts spaces. {opt csv} and {opt json} read
 fenced or inline data as UTF-8, and {opt json} uses Stata's Python without pandas.
 A CLI error returns r(498), and a csv or json reply without data returns r(459).
 New {opt noyolo} option.{p_end}

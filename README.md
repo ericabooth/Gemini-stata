@@ -67,9 +67,11 @@ gemini "How do I use the margins command after a probit regression?"
 
 ## What gemini does on your machine
 
-- **The query is passed as typed.** On macOS and Linux it goes to the CLI in
-  single quotes, so `$5`, `$HOME`, `$(...)` and backticks are not expanded or
-  run by the shell. On Windows, double quotes in the query become single quotes.
+- **The query is passed as Stata sends it.** On macOS and Linux it goes to the
+  CLI in single quotes, so the shell does not expand or run `$5`, `$(...)` or
+  backticks. Stata itself replaces a global such as `$HOME` and a macro such as
+  `` `x' `` before `gemini` starts; to ask about one, type a backslash first:
+  `\$HOME`, `` \`x' ``. On Windows, double quotes in the query become single quotes.
 - **`--yolo` is on by default.** The CLI is run as `gemini --yolo -p ...`, which
   lets it approve its own tool actions (web search and page fetches, but also
   shell commands and file writes in Stata's working folder). Add the `noyolo`
@@ -178,7 +180,7 @@ terminal aliases, so from Stata call Ollama directly:
 ## Changelog
 
 - **2.3.5** (2026-11-18): works in Stata's working folder with newer Gemini CLI releases, which ask for a trusted workspace, on Windows, macOS, and Linux.
-- **2.3.4** (2026-11-09): the query reaches the CLI exactly as typed, including `$` and backticks. `path()` accepts spaces. `csv` and `json` read fenced or inline data as UTF-8, and `json` uses Stata's Python without pandas. A CLI error returns `r(498)`, and a `csv` or `json` reply without data returns `r(459)`. New `noyolo` option.
+- **2.3.4** (2026-11-09): the shell does not expand `$` or backticks in the query. `path()` accepts spaces. `csv` and `json` read fenced or inline data as UTF-8, and `json` uses Stata's Python without pandas. A CLI error returns `r(498)`, and a `csv` or `json` reply without data returns `r(459)`. New `noyolo` option.
 - **2.3.3** (2026-11-09): answers print in full, including lines with quotation marks. When the CLI returns no answer, its own message is shown.
 
 ## Author
