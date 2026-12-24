@@ -37,7 +37,7 @@ ssc install gemini
 SSC can be a release behind this page; type `which gemini` to see your version. To install the current version from GitHub:
 
 ```stata
-net install gemini, from("https://raw.githubusercontent.com/ericabooth/Gemini-stata/main/") replace force
+net install gemini, from("https://raw.githubusercontent.com/ericabooth/Gemini-stata/main/") replace
 discard
 which gemini
 help gemini
