@@ -101,21 +101,17 @@ text and quoted fields with line breaks are read correctly. A plain query writes
 {marker changes}{...}
 {title:Changes}
 
-{pstd}2.3.5 (18nov2026): on Windows, the shell line no longer starts with a quote, so the
-output redirect is always applied; 2.3.4 could stop with "Shell failed to create output
-file" r(601). The CLI is run with {cmd:GEMINI_CLI_TRUST_WORKSPACE=true}, which newer CLIs
-need to run headless in Stata's working folder.
+{phang}2.3.5 (18nov2026): works in Stata's working folder with newer Gemini CLI
+releases, which ask for a trusted workspace, on Windows, macOS, and Linux.{p_end}
 
-{pstd}2.3.4 (09nov2026): the query reaches the CLI exactly as typed ({cmd:$}, {cmd:$( )} and
-backticks are no longer expanded or run by the shell); {opt path()} may contain spaces; CLI
-failures exit with r(498) and a csv or json response without data exits with r(459);
-fenced or inline data blocks are read; imports use UTF-8 and {cmd:bindquote(strict)}; json
-uses Stata's Python without pandas; plain queries no longer write files; new {opt noyolo}
-option.
+{phang}2.3.4 (09nov2026): the query reaches the CLI exactly as typed, including
+{cmd:$} and backticks. {opt path()} accepts spaces. {opt csv} and {opt json} read
+fenced or inline data as UTF-8, and {opt json} uses Stata's Python without pandas.
+A CLI error returns r(498), and a csv or json reply without data returns r(459).
+New {opt noyolo} option.{p_end}
 
-{pstd}2.3.3 (09nov2026): answers containing quote characters (for example {cmd:`"text"'}) no
-longer stop {cmd:gemini} with r(132), and ordinary answer lines that happen to contain words
-such as "at" or "message:" are no longer dropped.
+{phang}2.3.3 (09nov2026): answers print in full, including lines with quotation
+marks. When the CLI returns no answer, its own message is shown.{p_end}
 
 {marker examples}{...}
 {title:Examples}

@@ -1,36 +1,15 @@
 *! version 2.3.5  18nov2026
 *! Eric A. Booth, Sr Researcher, Texas 2036
 *
-* Changelog
-*   2.3.5  18nov2026  Windows: 2.3.4 wrapped the shell line in an extra pair
-*                     of quotes, which could leave the > and 2> redirects
-*                     inside a quoted string, so no output file was written
-*                     and gemini stopped with "Shell failed to create output
-*                     file" r(601). The line now starts with "call" and has
-*                     no outer quotes. Both platforms set
-*                     GEMINI_CLI_TRUST_WORKSPACE=true, because newer CLIs
-*                     refuse headless runs in an untrusted folder (exit 55).
-*   2.3.4  09nov2026  The prompt reaches the CLI exactly as typed: on macOS
-*                     and Linux it is passed in single quotes, so $5, $HOME,
-*                     $( ) and backticks are no longer expanded or run by the
-*                     shell. The path() executable is quoted, so paths with
-*                     spaces work. A CLI that is missing or exits non-zero now
-*                     stops gemini with r(498) and shows its full stderr.
-*                     csv and json: markdown fence lines and BEGIN_DATA or
-*                     END_DATA markers on a data line are handled; no data
-*                     now gives r(459); imports use encoding("utf-8") and
-*                     bindquote(strict); json is converted by Stata's own
-*                     Python (standard library only, no pandas). A plain
-*                     query no longer writes gemini_data.* files, and the
-*                     json step no longer writes helper files to the working
-*                     folder. New noyolo option.
-*   2.3.3  09nov2026  The answer is read and printed by Mata, so lines with
-*                     quotes and apostrophes (for example `"text"') no longer
-*                     stop gemini with r(132). The CLI's stderr is captured
-*                     separately and only stderr is noise-filtered, so answer
-*                     lines such as "Note that ..." are no longer dropped. If
-*                     the CLI printed no answer, its full stderr is shown.
-*   2.3.2  27apr2026  Previous release.
+* Versions
+*   2.3.5  18nov2026  sets GEMINI_CLI_TRUST_WORKSPACE=true, which newer CLIs ask
+*                     for in headless runs; Windows shell line uses call
+*   2.3.4  09nov2026  prompt passed exactly as typed; path() accepts spaces; csv
+*                     and json read fenced or inline data as UTF-8; json needs no
+*                     pandas; r(498) for a CLI error, r(459) for no data; noyolo
+*   2.3.3  09nov2026  answers printed by Mata; the CLI's message shown when it
+*                     returns no answer
+*   2.3.2  27apr2026  earlier release
 program define gemini
     version 16.0
     syntax [anything(name=query)], [CSV JSON Clear PATH(string) MODEL(string) NOYOLO]
