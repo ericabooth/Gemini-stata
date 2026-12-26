@@ -1,13 +1,13 @@
 # gemini-stata
 
-Use Google's Gemini models from the Stata command line, through the Gemini CLI, for research, coding, and data tasks. You need a Google account that the Gemini CLI accepts. Google has restricted the CLI on some account types, including free personal accounts (see [Troubleshooting](#troubleshooting)).
+Use Google's Gemini models from the Stata command line, through the Gemini CLI, for research, coding, and data tasks. You need a Google account that the Gemini CLI accepts. Since June 2026 Google does not accept free personal accounts or Google AI Pro and Ultra plans in the CLI (see [Troubleshooting](#troubleshooting)).
 
 ## Overview
 
 `gemini` is a Stata command that wraps the official [Gemini CLI](https://github.com/google-gemini/gemini-cli). It allows you to:
 - Perform live web searches for data and facts.
 - Generate synthetic datasets for testing.
-- Get instant help with Stata syntax and coding logic.
+- Get help with Stata syntax and coding logic.
 - Extract structured data (CSV/JSON) directly into Stata memory.
 
 ## Prerequisites
@@ -43,10 +43,9 @@ which gemini
 help gemini
 ```
 
-The repository ships `gemini.pkg` and `stata.toc`, so the command and its help
-file arrive in one call. To install by hand instead, copy `gemini.ado` and
+To install by hand instead, copy `gemini.ado` and
 `gemini.sthlp` into the `g/` folder of your PLUS directory (type `sysdir` in
-Stata to see where PLUS is), or simply use `net install` as above.
+Stata to see where PLUS is).
 
 ## Usage
 
@@ -71,7 +70,8 @@ gemini "How do I use the margins command after a probit regression?"
   CLI in single quotes, so the shell does not expand or run `$5`, `$(...)` or
   backticks. Stata itself replaces a global such as `$HOME` and a macro such as
   `` `x' `` before `gemini` starts; to ask about one, type a backslash first:
-  `\$HOME`, `` \`x' ``. On Windows, double quotes in the query become single quotes.
+  `\$HOME`, `` \`x' ``. On Windows, double quotes in the query become single quotes, and
+  the Windows shell replaces a name between percent signs, such as `%TEMP%`.
 - **`--yolo` is on by default.** The CLI is run as `gemini --yolo -p ...`, which
   lets it approve its own tool actions (web search and page fetches, but also
   shell commands and file writes in Stata's working folder). Add the `noyolo`
@@ -79,7 +79,7 @@ gemini "How do I use the margins command after a probit regression?"
 - **Data files.** With `csv` or `json`, Gemini is asked to wrap the table in
   `BEGIN_DATA` / `END_DATA` markers. The block is saved as `gemini_data.csv` or
   `gemini_data.json` in the working folder (replacing a file of that name) and
-  imported with `encoding("utf-8")` and `bindquote(strict)`. A plain query
+  imported with `encoding("utf-8")`, `bindquote(strict)`, and `asdouble`. A plain query
   writes no files.
 - **JSON** is converted by Stata's own Python (`python query`), using only the
   standard library; pandas is not needed.
@@ -109,8 +109,8 @@ If PowerShell blocks the script, run this as Administrator:
 Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
-### "This client is no longer supported" (free Google accounts)
-Google has restricted the Gemini CLI on some account types, including free personal accounts, and `gemini` then stops with `r(498)`. Google's Antigravity CLI (`agy`) can be used instead. Find its path with `which agy` (Mac/Linux) or `where agy` (Windows), and add `noyolo`, because `agy` does not accept `--yolo`:
+### "This client is no longer supported" (personal Google accounts)
+Since June 2026 Google does not accept free personal accounts or Google AI Pro and Ultra plans in the Gemini CLI, and `gemini` then stops with `r(498)`. Google's Antigravity CLI (`agy`) can be used instead. Find its path with `which agy` (Mac/Linux) or `where agy` (Windows), and add `noyolo`, because `agy` does not accept `--yolo`:
 ```stata
 gemini "test", path("/Users/me/.local/bin/agy") noyolo
 ```
@@ -149,9 +149,9 @@ set trace off
 
 Please include the log when you report a problem.
 
-## Alternative 'stata_ai': Sandboxed Local LLM (macOS)
+## Alternative 'stata_ai': Local LLM (macOS)
 
-For users who require total data privacy, you can run a local LLM using **Ollama**. This allows you to generate Stata code from your terminal.
+If your queries may not leave your computer, you can run a local LLM with **Ollama** from your terminal.
 
 ### Installation & Setup
 Copy and paste the following into your Terminal:
@@ -173,12 +173,11 @@ Run `stata_ai "query here"` from the terminal. Stata's `shell` does not load
 terminal aliases, so from Stata call Ollama directly:
 `!ollama run gemma3:12b "query here"`.
 
-**Why this setup?**
-1. **Gemma 3:** Runs entirely on your own computer through Ollama.
-2. **Privacy:** Entirely local; your sensitive evaluation data never leaves your computer.
+After the download, Gemma 3 runs on your own computer and the queries stay there.
 
 ## Changelog
 
+- **2.3.6** (2026-12-27): `csv` and `json` import decimals in double precision.
 - **2.3.5** (2026-11-18): works in Stata's working folder with newer Gemini CLI releases, which ask for a trusted workspace, on Windows, macOS, and Linux.
 - **2.3.4** (2026-11-09): the shell does not expand `$` or backticks in the query. `path()` accepts spaces. `csv` and `json` read fenced or inline data as UTF-8, and `json` uses Stata's Python without pandas. A CLI error returns `r(498)`, and a `csv` or `json` reply without data returns `r(459)`. New `noyolo` option.
 - **2.3.3** (2026-11-09): answers print in full, including lines with quotation marks. When the CLI returns no answer, its own message is shown.

@@ -1,7 +1,8 @@
-*! version 2.3.5  18nov2026
+*! version 2.3.6  27dec2026
 *! Eric A. Booth, Sr Researcher, Texas 2036
 *
 * Versions
+*   2.3.6  27dec2026  csv and json import decimals in double precision
 *   2.3.5  18nov2026  sets GEMINI_CLI_TRUST_WORKSPACE=true, which newer CLIs ask
 *                     for in headless runs; Windows shell line uses call
 *   2.3.4  09nov2026  the shell expands nothing in the prompt; path() accepts spaces; csv
@@ -14,10 +15,10 @@ program define gemini
     version 16.0
     syntax [anything(name=query)], [CSV JSON Clear PATH(string) MODEL(string) NOYOLO]
 
-    display as text "gemini v2.3.5"
+    display as text "gemini v2.3.6"
     local iswin = (c(os) == "Windows")
 
-    mata: st_local("isempty", strofreal(strtrim(st_local("query")) == ""))
+    mata: st_local("isempty", strofreal(_gemini_query() == ""))
     if `isempty' {
         display as error "Please provide a search query."
         exit 198
@@ -129,9 +130,11 @@ program define gemini
     }
 
     if "`datamode'" == "csv" {
-        display as text `"import delimited "`savedata'", varnames(1) encoding("utf-8") bindquote(strict) `clear'"'
+        display as text `"import delimited "`savedata'", varnames(1) encoding("utf-8") bindquote(strict) asdouble `clear'"'
     }
-    import delimited using "`impfile'", varnames(1) encoding("utf-8") bindquote(strict) `clear'
+    if "`clear'" != "" preserve
+    import delimited using "`impfile'", varnames(1) encoding("utf-8") bindquote(strict) asdouble `clear'
+    if "`clear'" != "" restore, not
     display as text "Data successfully imported from `=upper("`datamode'")'."
 end
 
@@ -150,12 +153,10 @@ string scalar _gemini_dq(string scalar s)
     return(char(34) + subinstr(s, char(34), char(39)) + char(34))
 }
 
-// Build the prompt and the shell command from the caller's locals and
-// return them in locals shcmd (to run) and dispcmd (to show).
-void _gemini_cmd(real scalar iswin)
+// The query without its outer quotation marks.
+string scalar _gemini_query()
 {
-    string scalar query, prompt, mode, gem, model, yolo, out, err, st
-    string scalar cmd, disp, dol
+    string scalar query
 
     query = strtrim(st_local("query"))
     if (strlen(query) >= 2 & substr(query, 1, 1) == char(34) &
@@ -166,6 +167,17 @@ void _gemini_cmd(real scalar iswin)
         substr(query, -2, 2) == char(34) + char(39)) {
         query = substr(query, 3, strlen(query) - 4)
     }
+    return(strtrim(query))
+}
+
+// Build the prompt and the shell command from the caller's locals and
+// return them in locals shcmd (to run) and dispcmd (to show).
+void _gemini_cmd(real scalar iswin)
+{
+    string scalar query, prompt, mode, gem, model, yolo, out, err, st
+    string scalar cmd, disp, dol
+
+    query = _gemini_query()
     prompt = "Query: " + query + ". "
     mode = st_local("datamode")
     if (mode == "csv") {

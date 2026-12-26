@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.3.5  18nov2026}{...}
+{* *! version 2.3.6  27dec2026}{...}
 {vieweralsosee "" "--"}{...}
 {viewerjumpto "Syntax" "gemini##syntax"}{...}
 {viewerjumpto "Description" "gemini##description"}{...}
@@ -41,7 +41,7 @@ using Google's Gemini models. This command requires Stata 16 or later, and the
 {cmd:@google/gemini-cli} installed on your system.
 
 {pstd}
-The answer is printed exactly as the CLI returns it: SMCL is not interpreted, and quotes,
+The answer is printed as the CLI returns it, without its blank lines: SMCL is not interpreted, and quotes,
 apostrophes and backticks are shown as is. Lines between {cmd:BEGIN_DATA} and {cmd:END_DATA}
 are used as the data instead of being printed (see {it:Data files} below).
 The CLI's error stream is read separately; routine CLI notices (retry messages, stack
@@ -53,7 +53,8 @@ On macOS and Linux the query is passed to the CLI inside single quotes, so text 
 {cmd:$5} or {cmd:$(...)} reaches Gemini as written and is never run by the shell. Stata
 itself replaces a global such as {cmd:$HOME} and a macro such as {cmd:`x'} before
 {cmd:gemini} starts; to ask about one, type a backslash first: {cmd:\$HOME}, {cmd:\`x'}.
-On Windows, double quotes inside the query are changed to single quotes before the call.
+On Windows, double quotes inside the query are changed to single quotes before the call, and
+the Windows shell replaces a name between percent signs, such as {cmd:%TEMP%}.
 
 {pstd}
 {bf:Agent actions (--yolo).} By default {cmd:gemini} runs the CLI as
@@ -75,8 +76,10 @@ the markers {cmd:BEGIN_DATA} and {cmd:END_DATA}. Markdown fence lines (lines tha
 three backticks) inside the block are dropped, and a marker may share a line with data. The
 block is saved as {cmd:gemini_data.csv} or {cmd:gemini_data.json} in the working folder
 (replacing any file of that name) and then imported with
-{cmd:import delimited ..., varnames(1) encoding("utf-8") bindquote(strict)}, so accented
-text and quoted fields with line breaks are read correctly. A plain query writes no files.
+{cmd:import delimited ..., varnames(1) encoding("utf-8") bindquote(strict) asdouble}, so accented
+text and quoted fields with line breaks are read correctly and decimals keep double precision.
+Codes with leading zeros, such as ZIP codes, become numbers; import the saved file with
+{cmd:stringcols()} to keep the zeros. A plain query writes no files.
 
 {marker options}{...}
 {title:Options}
@@ -88,7 +91,7 @@ text and quoted fields with line breaks are read correctly. A plain query writes
 {opt json}: Instructs Gemini to return data in JSON format. The JSON is converted by Stata's own Python integration (see {help python}) using only the Python standard library, so no extra packages are needed. A JSON array of objects gives one observation per object; an object of objects gives one observation per key, with the key stored in variable {cmd:key}. Nested values are stored as JSON text.
 
 {phang}
-{opt clear}: Standard Stata option to clear existing data from memory before importing new results. Without it, changed data in memory are kept and the import stops with r(4).
+{opt clear}: Standard Stata option to clear existing data from memory before importing new results. Without it, data in memory are kept and the import stops with r(4); the reply is already saved in {cmd:gemini_data.csv} or {cmd:gemini_data.json}.
 
 {phang}
 {opt path(string)}: Use this if the command cannot find your {cmd:gemini} installation. Provide the full path (e.g., {cmd:/usr/local/bin/gemini} or {cmd:C:\Users\Name\AppData\Roaming\npm\gemini.cmd}).
@@ -101,6 +104,9 @@ text and quoted fields with line breaks are read correctly. A plain query writes
 
 {marker changes}{...}
 {title:Changes}
+
+{phang}2.3.6 (27dec2026): {opt csv} and {opt json} import decimals in double
+precision.{p_end}
 
 {phang}2.3.5 (18nov2026): works in Stata's working folder with newer Gemini CLI
 releases, which ask for a trusted workspace, on Windows, macOS, and Linux.{p_end}
@@ -145,7 +151,7 @@ marks. When the CLI returns no answer, its own message is shown.{p_end}
 {dlgtab:Step 3: Authentication}
 {pstd}In your terminal, run:{p_end}
 {pmore}{cmd:gemini}{p_end}
-{pstd}Follow the prompts to log in to your Google account and authorize the CLI.{p_end}
+{pstd}Follow the prompts to log in to your Google account and authorize the CLI. Google does not accept every type of account; see {it:Troubleshooting} below.{p_end}
 
 {marker troubleshooting}{...}
 {title:Troubleshooting}
@@ -168,9 +174,9 @@ change npm's global folder.{p_end}
 JSON itself is invalid, the conversion error is shown and the JSON is left in
 {cmd:gemini_data.json}.{p_end}
 
-{phang}{bf:"This client is no longer supported" (free Google accounts)}{p_end}
-{pstd}Google has restricted the Gemini CLI on some account types, including free personal
-accounts, and {cmd:gemini} then stops with r(498). Google's Antigravity CLI ({cmd:agy}) can be
+{phang}{bf:"This client is no longer supported" (personal Google accounts)}{p_end}
+{pstd}Since June 2026 Google does not accept free personal accounts or Google AI Pro and Ultra
+plans in the Gemini CLI, and {cmd:gemini} then stops with r(498). Google's Antigravity CLI ({cmd:agy}) can be
 used instead. Find its path with {cmd:which agy} (Mac/Linux) or {cmd:where agy} (Windows) and
 add {opt noyolo}, because {cmd:agy} does not accept {cmd:--yolo}:{p_end}
 {pmore}{cmd:gemini "test", path("/Users/me/.local/bin/agy") noyolo}{p_end}
@@ -210,10 +216,10 @@ and runs, and step 4 shows whether it is signed in. In step 4, the trace line th
 sent to the operating system. Please include the log when you report a problem.{p_end}
 
 {marker alternative}{...}
-{title:Bonus: Alternative 'stata_ai' (Local LLM via Ollama)}
+{title:Alternative 'stata_ai' (Local LLM via Ollama)}
 
 {pstd}
-For users on macOS who require total data privacy, you can install and run a local LLM (Sandboxed) using Ollama. This allows you to generate Stata code without any data leaving your machine.
+If your queries may not leave your computer, you can install and run a local LLM on macOS with Ollama.
 {p_end}
 
 {pstd}
@@ -234,10 +240,8 @@ Copy and paste the following block into your Terminal. This script will install 
 {cmd:alias stata_ai='ollama run gemma3:12b "Act as an expert Stata programmer. Provide only the code, no explanation unless asked. My query: "'}
 {p_end}
 
-{phang}
-{bf:Why this setup?} {p_end}
-{p 8 12 2}1. {bf:Gemma 3}: runs entirely on your own computer through Ollama. {p_end}
-{p 8 12 2}2. {bf:Privacy}: The entire pipeline is local; sensitive data never leaves your computer. {p_end}
+{pstd}
+After the download, Gemma 3 runs on your own computer and the queries stay there.{p_end}
 
 
 {title:Author}
