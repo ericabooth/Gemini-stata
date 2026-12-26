@@ -146,7 +146,7 @@ program define gemini
     }
     if "`clear'" != "" preserve
     import delimited using "`impfile'", varnames(1) encoding("utf-8") bindquote(strict) asdouble `clear'
-    if c(k) == 0 {
+    if c(k) == 0 | _N == 0 {
         display as error "The reply has a table with no rows. It was not imported."
         exit 459
     }
@@ -331,10 +331,11 @@ void _gemini_route(string scalar infn, string scalar savefn)
         }
         if (inside) {
             // END_DATA ends the block at the start of a line (whatever
-            // follows it) or at the end of one (as in "3,4 END_DATA.").
+            // follows it) or at the end of one (as in "3,4 END_DATA."), but
+            // not inside a longer word (a variable named TREND_DATA).
             n = 0
             if (regexm(t, "^[*_# ]*END_DATA")) n = 1
-            else if (regexm(t, "END_DATA[^A-Za-z0-9]*$")) n = strrpos(t, "END_DATA")
+            else if (regexm(t, "(^|[^A-Za-z_])END_DATA[^A-Za-z0-9]*$")) n = strrpos(t, "END_DATA")
             if (n) {
                 inside = 0
                 t = strtrim(substr(t, 1, n - 1))
