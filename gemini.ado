@@ -1,7 +1,9 @@
-*! version 2.3.6  27dec2026
+*! version 2.3.7  27dec2026
 *! Eric A. Booth, Sr Researcher, Texas 2036
 *
 * Versions
+*   2.3.7  27dec2026  csv and json accept one complete table: a reply with no
+*                     END_DATA line, or with two tables, stops with r(459)
 *   2.3.6  27dec2026  csv and json import decimals in double precision
 *   2.3.5  18nov2026  sets GEMINI_CLI_TRUST_WORKSPACE=true, which newer CLIs ask
 *                     for in headless runs; Windows shell line uses call
@@ -15,7 +17,7 @@ program define gemini
     version 16.0
     syntax [anything(name=query)], [CSV JSON Clear PATH(string) MODEL(string) NOYOLO]
 
-    display as text "gemini v2.3.6"
+    display as text "gemini v2.3.7"
     local iswin = (c(os) == "Windows")
 
     mata: st_local("isempty", strofreal(_gemini_query() == ""))
@@ -89,8 +91,14 @@ program define gemini
     * 6. Memory Import
     if "`datamode'" == "" exit
 
-    if !`found_any' {
-        display as error "No structured data found in the response."
+    if !`found_any' | "`problem'" != "" {
+        if "`problem'" == "open" {
+            display as error "The reply has no END_DATA line, so its table may be incomplete. It was not imported."
+        }
+        else if "`problem'" == "two" {
+            display as error "The reply has more than one table. It was not imported; ask for a single table."
+        }
+        else display as error "No structured data found in the response."
         display as text "Full output from Gemini:"
         type "`outfile'"
         exit 459
@@ -98,8 +106,10 @@ program define gemini
 
     local savedata "gemini_data.`datamode'"
     display as yellow _n "--- Data Processing ---"
+    local shownfile "`savedata'"
     capture copy "`datafile'" "`savedata'", replace
     if _rc {
+        local shownfile : copy local datafile
         display as text "Note: could not write `savedata' in the working folder; importing from a temporary copy."
     }
     else {
@@ -124,13 +134,13 @@ program define gemini
             if `pyrc' {
                 display as text "Stata's Python could not convert the data (see the message above, and {stata python query})."
             }
-            display as text "The JSON returned by Gemini is in `savedata'."
+            if "`shownfile'" == "`savedata'" display as text "The JSON returned by Gemini is in `savedata'."
             exit cond(`pyrc', `pyrc', 459)
         }
     }
 
     if "`datamode'" == "csv" {
-        display as text `"import delimited "`savedata'", varnames(1) encoding("utf-8") bindquote(strict) asdouble `clear'"'
+        display as text `"import delimited "`shownfile'", varnames(1) encoding("utf-8") bindquote(strict) asdouble `clear'"'
     }
     if "`clear'" != "" preserve
     import delimited using "`impfile'", varnames(1) encoding("utf-8") bindquote(strict) asdouble `clear'
@@ -246,10 +256,12 @@ void _gemini_status(string scalar fn)
 // Route the CLI's stdout. With savefn non-empty, lines between BEGIN_DATA
 // and END_DATA are written to savefn (markdown fence lines are skipped, and
 // a marker may share a line with data). Every other non-blank line is
-// printed as is (no SMCL, no filtering). Sets locals found_any and shown.
+// printed as is (no SMCL, no filtering). Sets locals found_any and shown,
+// and problem: "open" when the last block has no END_DATA, "two" when more
+// than one block has data.
 void _gemini_route(string scalar infn, string scalar savefn)
 {
-    real scalar fin, fout, inside, found, shown, n
+    real scalar fin, fout, inside, found, shown, n, blocks, here
     string scalar line, t
     string matrix eof
 
@@ -257,6 +269,8 @@ void _gemini_route(string scalar infn, string scalar savefn)
     inside = 0
     found = 0
     shown = 0
+    blocks = 0
+    here = 0
     fout = -1
     fin = _fopen(infn, "r")
     if (fin < 0) {
@@ -284,21 +298,28 @@ void _gemini_route(string scalar infn, string scalar savefn)
         }
         if (!inside & substr(t, 1, 10) == "BEGIN_DATA") {
             inside = 1
+            here = 0
             t = strtrim(substr(t, 11, .))
             line = t
             if (t == "") continue
         }
         if (inside) {
-            n = strlen(t)
-            if (n >= 8 & substr(t, -8, 8) == "END_DATA") {
+            // END_DATA ends the block at the start of a line (whatever
+            // follows it) or at the end of one (as in "3,4 END_DATA.").
+            n = 0
+            if (regexm(t, "^[*_# ]*END_DATA")) n = 1
+            else if (regexm(t, "END_DATA[^A-Za-z0-9]*$")) n = strrpos(t, "END_DATA")
+            if (n) {
                 inside = 0
-                t = strtrim(substr(t, 1, n - 8))
+                t = strtrim(substr(t, 1, n - 1))
                 line = t
                 if (t == "") continue
             }
             if (substr(t, 1, 3) == char(96) * 3) continue
             fput(fout, line)
             found = 1
+            if (!here) blocks++
+            here = 1
         }
         else if (t != "" & t != "Loaded cached credentials.") {
             display(line, 1)
@@ -307,6 +328,7 @@ void _gemini_route(string scalar infn, string scalar savefn)
     }
     fclose(fin)
     if (fout >= 0) fclose(fout)
+    st_local("problem", inside ? "open" : (blocks > 1 ? "two" : ""))
     st_local("found_any", strofreal(found))
     st_local("shown", strofreal(shown))
 }

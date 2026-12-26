@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.3.6  27dec2026}{...}
+{* *! version 2.3.7  27dec2026}{...}
 {vieweralsosee "" "--"}{...}
 {viewerjumpto "Syntax" "gemini##syntax"}{...}
 {viewerjumpto "Description" "gemini##description"}{...}
@@ -67,8 +67,8 @@ unavailable.
 {pstd}
 {bf:Errors.} If the CLI cannot be started or exits with a non-zero status (for example when
 it is not signed in), {cmd:gemini} shows the CLI's full error output and exits with r(498).
-With {opt csv} or {opt json}, a response without a {cmd:BEGIN_DATA}...{cmd:END_DATA} block
-exits with r(459) and leaves the data in memory unchanged.
+With {opt csv} or {opt json}, a response without a complete {cmd:BEGIN_DATA}...{cmd:END_DATA}
+block, or with more than one, exits with r(459) and leaves the data in memory unchanged.
 
 {pstd}
 {bf:Data files.} With {opt csv} or {opt json}, {cmd:gemini} asks Gemini to wrap the table in
@@ -104,6 +104,9 @@ Codes with leading zeros, such as ZIP codes, become numbers; import the saved fi
 
 {marker changes}{...}
 {title:Changes}
+
+{phang}2.3.7 (27dec2026): {opt csv} and {opt json} accept one complete table. A
+reply that has no {cmd:END_DATA} line, or that has two tables, returns r(459).{p_end}
 
 {phang}2.3.6 (27dec2026): {opt csv} and {opt json} import decimals in double
 precision.{p_end}
@@ -152,6 +155,9 @@ marks. When the CLI returns no answer, its own message is shown.{p_end}
 {pstd}In your terminal, run:{p_end}
 {pmore}{cmd:gemini}{p_end}
 {pstd}Follow the prompts to log in to your Google account and authorize the CLI. Google does not accept every type of account; see {it:Troubleshooting} below.{p_end}
+{pstd}The CLI also accepts a Gemini API key, which it reads from the environment variable
+{cmd:GEMINI_API_KEY}. Set the variable where Stata can see it: in your system's settings, in
+the {cmd:.gemini/.env} file of your home folder, or in the terminal from which you start Stata.{p_end}
 
 {marker troubleshooting}{...}
 {title:Troubleshooting}
@@ -176,8 +182,9 @@ JSON itself is invalid, the conversion error is shown and the JSON is left in
 
 {phang}{bf:"This client is no longer supported" (personal Google accounts)}{p_end}
 {pstd}Since June 2026 Google does not accept free personal accounts or Google AI Pro and Ultra
-plans in the Gemini CLI, and {cmd:gemini} then stops with r(498). Google's Antigravity CLI ({cmd:agy}) can be
-used instead. Find its path with {cmd:which agy} (Mac/Linux) or {cmd:where agy} (Windows) and
+plans in the Gemini CLI, and {cmd:gemini} then stops with r(498). A Gemini API key can be
+used instead (see {it:Step 3: Authentication} above). Google's Antigravity CLI ({cmd:agy}) is another
+choice. Find its path with {cmd:which agy} (Mac/Linux) or {cmd:where agy} (Windows) and
 add {opt noyolo}, because {cmd:agy} does not accept {cmd:--yolo}:{p_end}
 {pmore}{cmd:gemini "test", path("/Users/me/.local/bin/agy") noyolo}{p_end}
 {pstd}Neither CLI works where Google blocks its AI services.{p_end}

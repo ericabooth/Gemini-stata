@@ -1,6 +1,6 @@
 # gemini-stata
 
-Use Google's Gemini models from the Stata command line, through the Gemini CLI, for research, coding, and data tasks. You need a Google account that the Gemini CLI accepts. Since June 2026 Google does not accept free personal accounts or Google AI Pro and Ultra plans in the CLI (see [Troubleshooting](#troubleshooting)).
+Use Google's Gemini models from the Stata command line, through the Gemini CLI, for research, coding, and data tasks. You need a Gemini API key, or a Google account that the Gemini CLI accepts. Since June 2026 Google does not accept free personal accounts or Google AI Pro and Ultra plans in the CLI (see [Troubleshooting](#troubleshooting)).
 
 ## Overview
 
@@ -26,7 +26,7 @@ npm install -g @google/gemini-cli
 ```
 
 ### 3. Authenticate
-Run `gemini` in your terminal and follow the login prompts to authorize your Google account.
+Run `gemini` in your terminal and follow the login prompts to authorize your Google account. The CLI also accepts a Gemini API key, which it reads from the environment variable `GEMINI_API_KEY`. Set the variable where Stata can see it: in your system's settings, in the `.gemini/.env` file of your home folder, or in the terminal from which you start Stata.
 
 ## Installation in Stata
 
@@ -85,8 +85,8 @@ gemini "How do I use the margins command after a probit regression?"
   standard library; pandas is not needed.
 - **Errors.** A missing or failing CLI (for example, not signed in) stops with
   `r(498)` and shows the CLI's full error output. A `csv`/`json` request that
-  returns no data block stops with `r(459)` and leaves the data in memory as
-  they were.
+  returns no complete data block, or more than one, stops with `r(459)` and
+  leaves the data in memory as they were.
 
 ## Troubleshooting
 
@@ -110,7 +110,7 @@ Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
 ### "This client is no longer supported" (personal Google accounts)
-Since June 2026 Google does not accept free personal accounts or Google AI Pro and Ultra plans in the Gemini CLI, and `gemini` then stops with `r(498)`. Google's Antigravity CLI (`agy`) can be used instead. Find its path with `which agy` (Mac/Linux) or `where agy` (Windows), and add `noyolo`, because `agy` does not accept `--yolo`:
+Since June 2026 Google does not accept free personal accounts or Google AI Pro and Ultra plans in the Gemini CLI, and `gemini` then stops with `r(498)`. A Gemini API key can be used instead (see [Authenticate](#3-authenticate)). Google's Antigravity CLI (`agy`) is another choice. Find its path with `which agy` (Mac/Linux) or `where agy` (Windows), and add `noyolo`, because `agy` does not accept `--yolo`:
 ```stata
 gemini "test", path("/Users/me/.local/bin/agy") noyolo
 ```
@@ -177,6 +177,7 @@ After the download, Gemma 3 runs on your own computer and the queries stay there
 
 ## Changelog
 
+- **2.3.7** (2026-12-27): `csv` and `json` accept one complete table. A reply that has no `END_DATA` line, or that has two tables, returns `r(459)`.
 - **2.3.6** (2026-12-27): `csv` and `json` import decimals in double precision.
 - **2.3.5** (2026-11-18): works in Stata's working folder with newer Gemini CLI releases, which ask for a trusted workspace, on Windows, macOS, and Linux.
 - **2.3.4** (2026-11-09): the shell does not expand `$` or backticks in the query. `path()` accepts spaces. `csv` and `json` read fenced or inline data as UTF-8, and `json` uses Stata's Python without pandas. A CLI error returns `r(498)`, and a `csv` or `json` reply without data returns `r(459)`. New `noyolo` option.

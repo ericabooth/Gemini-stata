@@ -2,13 +2,14 @@ v 3
 d gemini: use Google's Gemini AI from the Stata command line via the Gemini CLI
 d
 d gemini sends a prompt to Google's Gemini CLI and prints the answer in
-d Stata. With clear it asks for csv or json output and loads it into
+d Stata. With csv or json it asks for a table and loads it into
 d memory. It can be used to search the web for data, to generate example
 d datasets, and to ask for help with Stata code. It needs Node.js, the
 d Gemini CLI, and an API key or a Google account that the CLI accepts.
 d
 d Requires: Stata 16.0 or newer, Node.js, and the Gemini CLI
-d (npm install -g @google/gemini-cli) authenticated against a Google account.
+d (npm install -g @google/gemini-cli), signed in with a Google account that
+d the CLI accepts or set up with a Gemini API key.
 d
 d Author: Eric A. Booth, Sr Researcher, Texas 2036
 d Support: eric.a.booth@gmail.com
