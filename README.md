@@ -144,7 +144,7 @@ set trace off
 ```
 - **Step 1 fails:** Stata cannot write to its temporary folder through `shell` (for example, a user name with non-ASCII characters, or a locked-down computer).
 - **Step 1 works, step 2 fails:** the command pattern is the problem.
-- **Step 3** shows whether the CLI is found and signed in.
+- **Step 3** shows whether the CLI is found and runs. Step 4 shows whether it is signed in.
 - **Step 4:** the trace line that starts with `= shell` is the exact command sent to the operating system.
 
 Please include the log when you report a problem.

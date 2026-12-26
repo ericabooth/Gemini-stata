@@ -206,7 +206,7 @@ closes at once.{p_end}
 {pstd}If step 1 fails, Stata cannot write to its temporary folder through {cmd:shell} (for
 example, a user name with non-ASCII characters, or a locked-down computer). If step 1 works
 and step 2 fails, the command pattern is the problem. Step 3 shows whether the CLI is found
-and signed in. In step 4, the trace line that starts with {cmd:= shell} is the exact command
+and runs, and step 4 shows whether it is signed in. In step 4, the trace line that starts with {cmd:= shell} is the exact command
 sent to the operating system. Please include the log when you report a problem.{p_end}
 
 {marker alternative}{...}
