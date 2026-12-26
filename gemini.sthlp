@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.3.7  27dec2026}{...}
+{* *! version 2.3.8  27dec2026}{...}
 {vieweralsosee "" "--"}{...}
 {viewerjumpto "Syntax" "gemini##syntax"}{...}
 {viewerjumpto "Description" "gemini##description"}{...}
@@ -68,7 +68,7 @@ unavailable.
 {bf:Errors.} If the CLI cannot be started or exits with a non-zero status (for example when
 it is not signed in), {cmd:gemini} shows the CLI's full error output and exits with r(498).
 With {opt csv} or {opt json}, a response without a complete {cmd:BEGIN_DATA}...{cmd:END_DATA}
-block, or with more than one, exits with r(459) and leaves the data in memory unchanged.
+block, with more than one, or with an empty table, exits with r(459) and leaves the data in memory unchanged.
 
 {pstd}
 {bf:Data files.} With {opt csv} or {opt json}, {cmd:gemini} asks Gemini to wrap the table in
@@ -104,6 +104,9 @@ Codes with leading zeros, such as ZIP codes, become numbers; import the saved fi
 
 {marker changes}{...}
 {title:Changes}
+
+{phang}2.3.8 (27dec2026): {opt csv} and {opt json} read replies with lines of any length, and a
+{opt json} reply with an empty table returns r(459).{p_end}
 
 {phang}2.3.7 (27dec2026): {opt csv} and {opt json} accept one complete table. A
 reply that has no {cmd:END_DATA} line, or that has two tables, returns r(459).{p_end}

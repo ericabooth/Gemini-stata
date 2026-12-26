@@ -1,7 +1,9 @@
-*! version 2.3.7  27dec2026
+*! version 2.3.8  27dec2026
 *! Eric A. Booth, Sr Researcher, Texas 2036
 *
 * Versions
+*   2.3.8  27dec2026  csv and json read replies with lines of any length; an
+*                     empty json table stops with r(459)
 *   2.3.7  27dec2026  csv and json accept one complete table: a reply with no
 *                     END_DATA line, or with two tables, stops with r(459)
 *   2.3.6  27dec2026  csv and json import decimals in double precision
@@ -17,7 +19,7 @@ program define gemini
     version 16.0
     syntax [anything(name=query)], [CSV JSON Clear PATH(string) MODEL(string) NOYOLO]
 
-    display as text "gemini v2.3.7"
+    display as text "gemini v2.3.8"
     local iswin = (c(os) == "Windows")
 
     mata: st_local("isempty", strofreal(_gemini_query() == ""))
@@ -144,6 +146,10 @@ program define gemini
     }
     if "`clear'" != "" preserve
     import delimited using "`impfile'", varnames(1) encoding("utf-8") bindquote(strict) asdouble `clear'
+    if c(k) == 0 {
+        display as error "The reply has a table with no rows. It was not imported."
+        exit 459
+    }
     if "`clear'" != "" restore, not
     display as text "Data successfully imported from `=upper("`datamode'")'."
 end
@@ -234,6 +240,26 @@ void _gemini_cmd(real scalar iswin)
     st_local("dispcmd", disp)
 }
 
+// Read one whole line, without its line end.  fget() and fgetnl() stop at
+// 32,768 bytes, and a JSON reply is often one longer line.
+string matrix _gemini_getline(real scalar fh)
+{
+    string matrix part
+    string scalar line
+
+    part = fgetnl(fh)
+    if (part == J(0, 0, "")) return(part)
+    line = ""
+    while (part != J(0, 0, "")) {
+        if (substr(part, -1, 1) == char(10)) {
+            return(line + substr(part, 1, strlen(part) - 1))
+        }
+        line = line + part
+        part = fgetnl(fh)
+    }
+    return(line)
+}
+
 // Read the CLI exit status written by the shell into local clistatus
 // ("." when the status file is missing or unreadable).
 void _gemini_status(string scalar fn)
@@ -286,7 +312,7 @@ void _gemini_route(string scalar infn, string scalar savefn)
             exit(603)
         }
     }
-    while ((line = fget(fin)) != eof) {
+    while ((line = _gemini_getline(fin)) != eof) {
         line = subinstr(line, char(13), "")
         t = strtrim(line)
         if (fout < 0) {
@@ -349,7 +375,7 @@ void _gemini_stderr(string scalar fn, real scalar showall)
            "Loaded cached credentials.*")
     fh = _fopen(fn, "r")
     if (fh < 0) return
-    while ((line = fget(fh)) != eof) {
+    while ((line = _gemini_getline(fh)) != eof) {
         line = subinstr(line, char(13), "")
         t = strtrim(line)
         if (t == "") continue

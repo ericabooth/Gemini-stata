@@ -85,7 +85,7 @@ gemini "How do I use the margins command after a probit regression?"
   standard library; pandas is not needed.
 - **Errors.** A missing or failing CLI (for example, not signed in) stops with
   `r(498)` and shows the CLI's full error output. A `csv`/`json` request that
-  returns no complete data block, or more than one, stops with `r(459)` and
+  returns no complete data block, more than one, or an empty table stops with `r(459)` and
   leaves the data in memory as they were.
 
 ## Troubleshooting
@@ -177,6 +177,7 @@ After the download, Gemma 3 runs on your own computer and the queries stay there
 
 ## Changelog
 
+- **2.3.8** (2026-12-27): `csv` and `json` read replies with lines of any length, and a `json` reply with an empty table returns `r(459)`.
 - **2.3.7** (2026-12-27): `csv` and `json` accept one complete table. A reply that has no `END_DATA` line, or that has two tables, returns `r(459)`.
 - **2.3.6** (2026-12-27): `csv` and `json` import decimals in double precision.
 - **2.3.5** (2026-11-18): works in Stata's working folder with newer Gemini CLI releases, which ask for a trusted workspace, on Windows, macOS, and Linux.
