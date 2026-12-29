@@ -11,7 +11,7 @@
 {title:Title}
 
 {phang}
-{bf:gemini} {hline 2} Use Gemini AI directly from the Stata command line to support research, coding, and data tasks.
+{bf:gemini} {hline 2} Use Google's Gemini models from the Stata command line for research, coding, and data tasks
 
 {marker syntax}{...}
 {title:Syntax}
@@ -22,12 +22,12 @@
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt :{opt csv}}Format results as a CSV table and import into Stata memory.{p_end}
-{synopt :{opt json}}Format results as JSON and import into Stata memory (uses Stata's Python).{p_end}
-{synopt :{opt clear}}Required if {cmd:csv} or {cmd:json} is used and data is already in memory.{p_end}
-{synopt :{opt path(string)}}Specify the absolute path to the gemini executable.{p_end}
-{synopt :{opt model(string)}}Specify the Gemini model (e.g., {cmd:gemini-2.5-flash}).{p_end}
-{synopt :{opt noyolo}}Do not pass {cmd:--yolo} to the CLI (see below).{p_end}
+{synopt :{opt csv}}format results as a CSV table and import into Stata memory{p_end}
+{synopt :{opt json}}format results as JSON and import into Stata memory (uses Stata's Python){p_end}
+{synopt :{opt clear}}required if {cmd:csv} or {cmd:json} is used and data are already in memory{p_end}
+{synopt :{opt path(string)}}absolute path to the gemini executable{p_end}
+{synopt :{opt model(string)}}Gemini model to use (e.g., {cmd:gemini-2.5-flash}){p_end}
+{synopt :{opt noyolo}}do not pass {cmd:--yolo} to the CLI (see below){p_end}
 {synoptline}
 {p2colreset}{...}
 
@@ -35,18 +35,18 @@
 {title:Description}
 
 {pstd}
-{cmd:gemini} integrates the Gemini CLI with Stata. It allows you to perform live web searches, 
-generate synthetic datasets, get coding assistance, and extract structured data directly into Stata 
-using Google's Gemini models. This command requires Stata 16 or later, and the
-{cmd:@google/gemini-cli} installed on your system.
+{cmd:gemini} sends a query to Google's Gemini models through the Gemini CLI and prints the
+answer in Stata. You can use it to search the live web, generate synthetic datasets, get help
+with Stata code, and load structured data into Stata memory. It requires Stata 16 or later, and
+the {cmd:@google/gemini-cli} installed on your system.
 
 {pstd}
 The answer is printed as the CLI returns it, without its blank lines: SMCL is not interpreted, and quotes,
 apostrophes and backticks are shown as is. Lines between {cmd:BEGIN_DATA} and {cmd:END_DATA}
-are used as the data instead of being printed (see {it:Data files} below).
+are used as the data and are not printed (see the last paragraph of this section).
 The CLI's error stream is read separately; routine CLI notices (retry messages, stack
 frames, color-support warnings) are hidden from it. When the CLI returns no answer at all,
-its whole error stream is shown so you can see why.
+its whole error stream is shown.
 
 {pstd}
 On macOS and Linux the query is passed to the CLI inside single quotes, so text such as
@@ -57,21 +57,21 @@ On Windows, double quotes inside the query are changed to single quotes before t
 the Windows shell replaces a name between percent signs, such as {cmd:%TEMP%}.
 
 {pstd}
-{bf:Agent actions (--yolo).} By default {cmd:gemini} runs the CLI as
+By default {cmd:gemini} runs the CLI as
 {cmd:gemini --yolo -p} {it:prompt}. {cmd:--yolo} tells the CLI to approve its own tool
 actions without asking, which lets it run web searches and fetch pages, but also lets it run
-shell commands and write files in Stata's working folder if the model decides to. Use
+shell commands and write files in Stata's working folder if Gemini decides to. Use
 {opt noyolo} to turn this off; plain questions still work, but some tools may then be
 unavailable.
 
 {pstd}
-{bf:Errors.} If the CLI cannot be started or exits with a non-zero status (for example when
+If the CLI cannot be started or exits with a non-zero status (for example when
 it is not signed in), {cmd:gemini} shows the CLI's full error output and exits with r(498).
 With {opt csv} or {opt json}, a response without a complete {cmd:BEGIN_DATA}...{cmd:END_DATA}
 block, with more than one, or with an empty table, exits with r(459) and leaves the data in memory unchanged.
 
 {pstd}
-{bf:Data files.} With {opt csv} or {opt json}, {cmd:gemini} asks Gemini to wrap the table in
+With {opt csv} or {opt json}, {cmd:gemini} asks Gemini to wrap the table in
 the markers {cmd:BEGIN_DATA} and {cmd:END_DATA}. Markdown fence lines (lines that start with
 three backticks) inside the block are dropped, and a marker may share a line with data. The
 block is saved as {cmd:gemini_data.csv} or {cmd:gemini_data.json} in the working folder
@@ -85,22 +85,22 @@ Codes with leading zeros, such as ZIP codes, become numbers; import the saved fi
 {title:Options}
 
 {phang}
-{opt csv}: Instructs Gemini to return data in CSV format, which is then automatically imported into Stata.
+{opt csv} asks Gemini to return the data in CSV format and imports them into Stata.
 
 {phang}
-{opt json}: Instructs Gemini to return data in JSON format. The JSON is converted by Stata's own Python integration (see {help python}) using only the Python standard library, so no extra packages are needed. A JSON array of objects gives one observation per object; an object of objects gives one observation per key, with the key stored in variable {cmd:key}. Nested values are stored as JSON text.
+{opt json} asks Gemini to return the data in JSON format and imports them into Stata. The JSON is converted by Stata's own Python integration (see {help python}) using only the Python standard library, so you do not need extra packages. A JSON array of objects gives one observation per object; an object of objects gives one observation per key, with the key stored in variable {cmd:key}. Nested values are stored as JSON text.
 
 {phang}
-{opt clear}: Standard Stata option to clear existing data from memory before importing new results. Without it, data in memory are kept and the import stops with r(4); the reply is already saved in {cmd:gemini_data.csv} or {cmd:gemini_data.json}.
+{opt clear} clears the data in memory before the new results are imported. Without it, data in memory are kept and the import stops with r(4); the reply is already saved in {cmd:gemini_data.csv} or {cmd:gemini_data.json}.
 
 {phang}
-{opt path(string)}: Use this if the command cannot find your {cmd:gemini} installation. Provide the full path (e.g., {cmd:/usr/local/bin/gemini} or {cmd:C:\Users\Name\AppData\Roaming\npm\gemini.cmd}).
+{opt path(string)} gives the full path to the {cmd:gemini} executable (e.g., {cmd:/usr/local/bin/gemini} or {cmd:C:\Users\Name\AppData\Roaming\npm\gemini.cmd}). Use it if the command cannot find your installation.
 
 {phang}
-{opt model(string)}: Specify the model to use, for example {cmd:gemini-2.5-flash} (fast) or {cmd:gemini-2.5-pro} (complex tasks). Model names change over time; run {cmd:gemini} in a terminal to see the models your account offers.
+{opt model(string)} specifies the Gemini model to use, for example {cmd:gemini-2.5-flash} (fast) or {cmd:gemini-2.5-pro} (complex tasks). Model names change over time; run {cmd:gemini} in a terminal to see the models your account offers.
 
 {phang}
-{opt noyolo}: Run the CLI without {cmd:--yolo}, so it does not approve its own tool actions. See {it:Agent actions} above.
+{opt noyolo} runs the CLI without {cmd:--yolo}, so it does not approve its own tool actions. See {it:Description} above.
 
 {marker changes}{...}
 {title:Changes}
@@ -143,7 +143,7 @@ marks. When the CLI returns no answer, its own message is shown.{p_end}
 {marker installation}{...}
 {title:Installation Guide}
 
-{pstd}This command is a wrapper for the {bf:Gemini CLI}. You MUST install the CLI first.{p_end}
+{pstd}{cmd:gemini} calls the Gemini CLI, so you must install the CLI first.{p_end}
 
 {dlgtab:Step 1: Install Node.js}
 {pstd}{bf:macOS}: Install via Homebrew: {cmd:brew install node}{p_end}
@@ -179,7 +179,7 @@ change npm's global folder.{p_end}
 {pmore}{cmd:Set-ExecutionPolicy RemoteSigned -Scope CurrentUser}{p_end}
 
 {phang}{bf:JSON Import Fails}{p_end}
-{pstd}Ensure Stata's Python integration works ({cmd:python query}; see {help python}). If the
+{pstd}Check that Stata's Python integration works ({cmd:python query}; see {help python}). If the
 JSON itself is invalid, the conversion error is shown and the JSON is left in
 {cmd:gemini_data.json}.{p_end}
 
@@ -233,7 +233,7 @@ If your queries may not leave your computer, you can install and run a local LLM
 {p_end}
 
 {pstd}
-Copy and paste the following block into your Terminal. This script will install Ollama, download the Gemma 3 model, and set up a {cmd:stata_ai} alias for your terminal. Stata's {cmd:shell} does not load terminal aliases, so from Stata call Ollama directly, for example {cmd:!ollama run gemma3:12b "your query"}.
+Copy and paste the following block into your Terminal. It installs Ollama, downloads the Gemma 3 model, and sets up a {cmd:stata_ai} alias for your terminal. Stata's {cmd:shell} does not load terminal aliases, so from Stata call Ollama directly, for example {cmd:!ollama run gemma3:12b "your query"}.
 {p_end}
 
 {pmore}
