@@ -4,20 +4,20 @@ Use Google's Gemini models from the Stata command line, through the Gemini CLI, 
 
 ## Overview
 
-`gemini` is a Stata command that wraps the official [Gemini CLI](https://github.com/google-gemini/gemini-cli). It allows you to:
-- Perform live web searches for data and facts.
-- Generate synthetic datasets for testing.
-- Get help with Stata syntax and coding logic.
-- Extract structured data (CSV/JSON) directly into Stata memory.
+`gemini` is a Stata command that wraps the official [Gemini CLI](https://github.com/google-gemini/gemini-cli). You can use it to:
+- search the live web for data and facts
+- generate synthetic datasets for testing
+- get help with Stata syntax and coding logic
+- load structured data (CSV/JSON) into Stata memory
 
 ## Prerequisites
 
-This command requires Stata 16 or later, and the **Gemini CLI** installed and authenticated on your system.
+This command requires Stata 16 or later, and the Gemini CLI installed and authenticated on your system.
 
 ### 1. Install Node.js
-- **macOS**: `brew install node`
-- **Windows**: Download the installer from [nodejs.org](https://nodejs.org/).
-- **Linux**: Use your package manager, e.g., `sudo apt install nodejs npm`.
+- macOS: `brew install node`
+- Windows: Download the installer from [nodejs.org](https://nodejs.org/).
+- Linux: Use your package manager, e.g., `sudo apt install nodejs npm`.
 
 ### 2. Install Gemini CLI
 Run the following in your terminal:
@@ -34,7 +34,7 @@ Run `gemini` in your terminal and follow the login prompts to authorize your Goo
 ssc install gemini
 ```
 
-SSC can be a release behind this page; type `which gemini` to see your version. To install the current version from GitHub:
+SSC can be a release behind this page. Type `which gemini` to see your version. To install the current version from GitHub:
 
 ```stata
 net install gemini, from("https://raw.githubusercontent.com/ericabooth/Gemini-stata/main/") replace
@@ -66,34 +66,35 @@ gemini "How do I use the margins command after a probit regression?"
 
 ## What gemini does on your machine
 
-- **The query is passed as Stata sends it.** On macOS and Linux it goes to the
-  CLI in single quotes, so the shell does not expand or run `$5`, `$(...)` or
-  backticks. Stata itself replaces a global such as `$HOME` and a macro such as
-  `` `x' `` before `gemini` starts; to ask about one, type a backslash first:
-  `\$HOME`, `` \`x' ``. On Windows, double quotes in the query become single quotes, and
-  the Windows shell replaces a name between percent signs, such as `%TEMP%`.
-- **`--yolo` is on by default.** The CLI is run as `gemini --yolo -p ...`, which
+- On macOS and Linux the query goes to the CLI in single quotes, so the shell does
+  not expand or run `$5`, `$(...)` or backticks. Stata itself replaces a global such
+  as `$HOME` and a macro such as `` `x' `` before `gemini` starts. To ask about one,
+  type a backslash first: `\$HOME`, `` \`x' ``.
+- On Windows, double quotes in the query become single quotes, and the Windows shell
+  replaces a name between percent signs, such as `%TEMP%`.
+- `--yolo` is on by default. The CLI is run as `gemini --yolo -p ...`, which
   lets it approve its own tool actions (web search and page fetches, but also
   shell commands and file writes in Stata's working folder). Add the `noyolo`
   option to turn this off.
-- **Data files.** With `csv` or `json`, Gemini is asked to wrap the table in
+- With `csv` or `json`, Gemini is asked to wrap the table in
   `BEGIN_DATA` / `END_DATA` markers. The block is saved as `gemini_data.csv` or
   `gemini_data.json` in the working folder (replacing a file of that name) and
   imported with `encoding("utf-8")`, `bindquote(strict)`, and `asdouble`. A plain query
   writes no files.
-- **JSON** is converted by Stata's own Python (`python query`), using only the
-  standard library; pandas is not needed.
-- **Errors.** A missing or failing CLI (for example, not signed in) stops with
-  `r(498)` and shows the CLI's full error output. A `csv`/`json` request that
-  returns no complete data block, more than one, or an empty table stops with `r(459)` and
-  leaves the data in memory as they were.
+- JSON is converted by Stata's own Python (`python query`) with only the
+  standard library, so you do not need pandas.
+- If the CLI is missing or fails (for example, because it is not signed in),
+  `gemini` stops with `r(498)` and shows the CLI's full error output.
+- If a `csv`/`json` request returns no complete data block, more than one, or an
+  empty table, `gemini` stops with `r(459)` and leaves the data in memory as they
+  were.
 
 ## Troubleshooting
 
 ### "gemini" command not found
 If Stata can't find the executable, find its path in your terminal:
-- **Mac/Linux**: `which gemini`
-- **Windows**: `where gemini`
+- Mac/Linux: `which gemini`
+- Windows: `where gemini`
 
 Then specify the path in Stata:
 ```stata
@@ -142,16 +143,16 @@ set tracedepth 1
 capture noisily gemini "hi"
 set trace off
 ```
-- **Step 1 fails:** Stata cannot write to its temporary folder through `shell` (for example, a user name with non-ASCII characters, or a locked-down computer).
-- **Step 1 works, step 2 fails:** the command pattern is the problem.
-- **Step 3** shows whether the CLI is found and runs. Step 4 shows whether it is signed in.
-- **Step 4:** the trace line that starts with `= shell` is the exact command sent to the operating system.
+- If step 1 fails, Stata cannot write to its temporary folder through `shell` (for example, because of a user name with non-ASCII characters, or a locked-down computer).
+- If step 1 works and step 2 fails, the command pattern is the problem.
+- Step 3 shows whether the CLI is found and runs.
+- Step 4 shows whether it is signed in. The trace line that starts with `= shell` is the exact command sent to the operating system.
 
 Please include the log when you report a problem.
 
 ## Alternative 'stata_ai': Local LLM (macOS)
 
-If your queries may not leave your computer, you can run a local LLM with **Ollama** from your terminal.
+If your queries may not leave your computer, you can run a local LLM with Ollama from your terminal.
 
 ### Installation & Setup
 Copy and paste the following into your Terminal:
